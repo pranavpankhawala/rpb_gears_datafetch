@@ -248,15 +248,16 @@ def scrape_ls2(categories=None):
         product_links = get_product_links(category_url)
         print(f"   Found {len(product_links)} products")
         
+        count_before = len(all_products)
         for i, url in enumerate(product_links, 1):
             print(f"   Scraping product {i}/{len(product_links)}...", end="\r")
             product_data = scrape_ls2_product(url, category)
             if product_data:
                 all_products.append(product_data)
             time.sleep(random.uniform(0.5, 1.5))
-        
-        print(f"   ✅ Scraped {len([p for p in all_products if p['Category'].lower() == category])} {category}")
-    
+
+        print(f"   ✅ Scraped {len(all_products) - count_before} {category}")
+
     return all_products
 
 
@@ -328,7 +329,7 @@ def scrape_shopify_product(url, category_type):
         image = (soup.select_one("img.product-image") or
                 soup.select_one("div.product-gallery img") or
                 soup.select_one("img[class*='product']"))
-        image_url = image.get("src") or image.get("data-src") if image else None
+        image_url = (image.get("src") or image.get("data-src")) if image else None
         if image_url and image_url.startswith("//"):
             image_url = "https:" + image_url
         
@@ -364,14 +365,15 @@ def scrape_shopify_site(website_key, categories=None):
         product_links = get_shopify_product_links(category_url)
         print(f"   Found {len(product_links)} products")
         
+        count_before = len(all_products)
         for i, url in enumerate(product_links, 1):
             print(f"   Scraping product {i}/{len(product_links)}...", end="\r")
             product_data = scrape_shopify_product(url, category)
             if product_data:
                 all_products.append(product_data)
             time.sleep(random.uniform(0.5, 1.5))
-        
-        print(f"   ✅ Scraped {len([p for p in all_products if p['Category'].lower() == category])} {category}")
+
+        print(f"   ✅ Scraped {len(all_products) - count_before} {category}")
     
     return all_products
 
@@ -395,14 +397,15 @@ def scrape_woocommerce_site(website_key, categories=None):
         product_links = get_product_links(category_url)
         print(f"   Found {len(product_links)} products")
         
+        count_before = len(all_products)
         for i, url in enumerate(product_links, 1):
             print(f"   Scraping product {i}/{len(product_links)}...", end="\r")
-            product_data = scrape_ls2_product(url, category)  # Reuse LS2 scraper for WooCommerce
+            product_data = scrape_ls2_product(url, category)
             if product_data:
                 all_products.append(product_data)
             time.sleep(random.uniform(0.5, 1.5))
-        
-        print(f"   ✅ Scraped {len([p for p in all_products if p['Category'].lower() == category])} {category}")
+
+        print(f"   ✅ Scraped {len(all_products) - count_before} {category}")
     
     return all_products
 
